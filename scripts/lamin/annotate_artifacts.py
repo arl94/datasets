@@ -4,6 +4,7 @@
 #   "lamindb[aws,bionty]==2.12.2",
 #   "anndata==0.13.2",
 #   "mudata==0.4.1",
+#   "zarr==3.4.2",
 #   "pyyaml",
 # ]
 # ///
@@ -24,11 +25,13 @@ the hub page and the website can be rendered from the instance alone:
 * the `dataset_*` metadata and processing parameters as feature values
 * the actual structure of the store (slot, name, dtype, shape) and cell counts per category
 * references from the bibliography, with their DOI, and the modality
+* the `repr()` of the AnnData or MuData object, built from the metadata of the store
 
 For an AnnData store, only metadata, `obs`, `var` and `uns` are read, straight from where the
 artifact is stored, so this works for datasets of any size. lamindb loads a MuData store into
 memory to validate it. Annotating is idempotent: artifacts that already have the schema of
-their file format are skipped.
+their file format are skipped, and those annotated before the `repr` feature existed only get
+that.
 
 Each file format has its own reader for the structure and summary of a store: `anndata_zarr`
 and `mudata_zarr` exist, SpatialData, data frames and JSON/YAML get one later.
@@ -36,13 +39,18 @@ and `mudata_zarr` exist, SpatialData, data frames and JSON/YAML get one later.
 
 import argparse
 import re
+import unicodedata
 from pathlib import Path
 
 import anndata as ad
 import bionty as bt
 import lamindb as ln
+import mudata
+import numpy as np
+import pandas as pd
 import yaml
 import zarr
+from scipy import sparse
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BIB_PATH = REPO_ROOT / "common/library.bib"
@@ -188,6 +196,10 @@ def slot_schema_name(slot, items):
   return f"{slot}: {', '.join(names)}" if len(names) <= 4 else f"{slot}: {len(names)} features"
 
 
+def _schema_name(spec, spec_path):
+  return spec.get("label") or Path(spec_path).stem
+
+
 def spec_schemas(spec_path):
   """Turn a file spec into a LaminDB schema with every slot (`<modality>:<slot>` for a MuData modality)."""
   spec = load_spec(spec_path)
@@ -201,7 +213,7 @@ def spec_schemas(spec_path):
     for key, (slot, items) in slot_items(fmt).items()
   }
   full = ln.Schema(
-    name=spec.get("label") or Path(spec_path).stem,
+    name=_schema_name(spec, spec_path),
     otype="MuData" if fmt["type"] == "mudata_zarr" else "AnnData",
     slots=slots,
     description=(spec.get("summary") or "").strip() or None,
@@ -340,6 +352,71 @@ def _mudata_summary(root, structure):
   return obs, summary, uns
 
 
+def _skeleton_frame(group):
+  """A data frame with the index and columns of a stored one, and no values."""
+  index = pd.Index(ad.io.read_elem(group[group.attrs["_index"]]))
+  columns = list(group.attrs["column-order"])
+  return pd.DataFrame(np.zeros((len(index), len(columns)), dtype=bool), index=index, columns=columns)
+
+
+def _members(group):
+  """The members of a group in the order zarr lists them when the store has consolidated metadata.
+
+  Without it, zarr lists them in the order their metadata arrives, so they are sorted the way
+  zarr sorts them when it consolidates a store.
+  """
+  if group.metadata.consolidated_metadata is not None:
+    return list(group)
+  return sorted(group, key=lambda name: unicodedata.normalize("NFKC", name).casefold())
+
+
+def _skeleton_slots(group, n_obs, n_vars):
+  """Every key of the mappings in a store, each holding an empty array of the right shape."""
+  empty = {
+    "obsm": np.zeros((n_obs, 0)),
+    "varm": np.zeros((n_vars, 0)),
+    "obsp": sparse.csr_matrix((n_obs, n_obs)),
+    "varp": sparse.csr_matrix((n_vars, n_vars)),
+    "layers": sparse.csr_matrix((n_obs, n_vars)),
+    "uns": {},
+  }
+  return {slot: dict.fromkeys(_members(group[slot]), value) for slot, value in empty.items() if slot in group}
+
+
+def _anndata_skeleton(group):
+  """The AnnData in a store, with its shape and keys but without its data."""
+  obs = _skeleton_frame(group["obs"])
+  var = _skeleton_frame(group["var"])
+  slots = _skeleton_slots(group, len(obs), len(var))
+  # mudata writes a modality without X as an element of encoding type `null`
+  has_X = "X" in group and group["X"].attrs.get("encoding-type") != "null"
+  X = sparse.csr_matrix((len(obs), len(var))) if has_X else None
+  return ad.AnnData(X=X, obs=obs, var=var, **slots)
+
+
+def _anndata_repr(root):
+  """What `repr(anndata.read_zarr(...))` prints for a store, without reading its data."""
+  return repr(_anndata_skeleton(root))
+
+
+def _mudata_repr(root):
+  """What `repr(mudata.read_zarr(...))` prints for a store, without reading its data.
+
+  MuData aligns the global obs and var with those of the modalities, so the skeletons have
+  their actual indices.
+  """
+  mods = {modality: _anndata_skeleton(root["mod"][modality]) for modality in _members(root["mod"])}
+  order = root["mod"].attrs.get("mod-order")
+  if order is not None and all(modality in mods for modality in order):
+    mods = {modality: mods[modality] for modality in order}
+  obs = _skeleton_frame(root["obs"])
+  var = _skeleton_frame(root["var"])
+  slots = _skeleton_slots(root, len(obs), len(var))
+  # which rows of a modality each global row is, for obs and var names that aren't unique
+  maps = {slot: ad.io.read_elem(root[slot]) for slot in ["obsmap", "varmap"] if slot in root}
+  return repr(mudata.MuData(mods, obs=obs, var=var, axis=root.attrs.get("axis", 0), **slots, **maps))
+
+
 def _anndata_modalities(root):
   return None
 
@@ -352,6 +429,7 @@ FORMATS = {
   "anndata_zarr": {
     "structure": _anndata_structure,
     "summary": _anndata_summary,
+    "repr": _anndata_repr,
     "modalities": _anndata_modalities,
     "curator": ln.curators.AnnDataCurator,
   },
@@ -359,6 +437,7 @@ FORMATS = {
   "mudata_zarr": {
     "structure": _mudata_structure,
     "summary": _mudata_summary,
+    "repr": _mudata_repr,
     "modalities": _mudata_modalities,
     "curator": ln.curators.MuDataCurator,
   },
@@ -458,18 +537,39 @@ def _link_references(artifact, keys, bib_path):
     artifact.references.add(reference)
 
 
+def annotation_step(annotated, has_repr, force=False):
+  """What an artifact needs: `"annotate"`, only its `"repr"`, or nothing (`None`).
+
+  Artifacts annotated before the `repr` feature existed only get that.
+  """
+  if force or not annotated:
+    return "annotate"
+  return None if has_repr else "repr"
+
+
+def _has_repr(artifact):
+  return "repr" in artifact.features.get_values()
+
+
 def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, force=False):
   """Record what OpenProblems knows about a dataset artifact in LaminDB.
 
-  Returns whether the artifact was annotated; it is skipped when it already has the schema
-  of its file format, unless `force` is set.
+  Returns what was done, see `annotation_step`: an artifact that already has the schema of
+  its file format is skipped, or only gets its `repr`, unless `force` is set.
   """
   spec, full_schema = spec_schemas(spec_path)
   fmt = FORMATS[spec["info"]["format"]["type"]]
-  if artifact.schema_id == full_schema.id and not force:
-    return False
+  step = annotation_step(artifact.schema_id == full_schema.id, _has_repr(artifact), force)
+  if step is None:
+    return None
 
+  # what printing the dataset shows, built from its metadata
   root = _open_store(artifact)
+  repr_values = {_feature("repr", str, "dataset", "The repr() of the dataset object"): fmt["repr"](root)}
+  if step == "repr":
+    artifact.features.add_values(repr_values)
+    return step
+
   structure = fmt["structure"](root, spec)
   obs, summary, uns = fmt["summary"](root, structure)
 
@@ -478,7 +578,7 @@ def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, for
 
   # the metadata in uns, the summary and the structure as feature values
   uns_features = {feature.name: feature for feature in full_schema.slots["uns"].members} if "uns" in full_schema.slots else {}
-  values = {}
+  values = dict(repr_values)
   for name, value in uns.items():
     if name not in uns_features:
       continue
@@ -508,7 +608,7 @@ def annotate_artifact(artifact, spec_path, modality=None, bib_path=BIB_PATH, for
   artifact.n_observations = int(obs.shape[0])
   artifact.description = _description(artifact.description, uns.get("dataset_summary"))
   artifact.save()
-  return True
+  return step
 
 
 # descriptions that nf-lamin gives a published dataset (src/config/lamin_denbi.config)
@@ -553,6 +653,15 @@ def modality_for(artifact):
   return first if first in MODALITIES else None
 
 
+def _has_format_schema(artifact, spec_path):
+  """Whether an artifact has a schema named after its file format, for `--dry-run`, which creates no schemas."""
+  return artifact.schema is not None and artifact.schema.name == _schema_name(load_spec(spec_path), spec_path)
+
+
+DRY_RUN_STEPS = {"annotate": "to annotate", "repr": "repr only", None: "already annotated"}
+DONE_STEPS = {"annotate": "annotated", "repr": "added repr", None: "already annotated"}
+
+
 def select_artifacts(run=None, key_prefix=None, uids=None):
   if run is not None:
     return list(ln.Artifact.filter(run__uid=run))
@@ -588,14 +697,18 @@ def main():
       print(f"skip {artifact.uid} {artifact.key}: no file format for this key")
       continue
     todo.append((artifact, spec, modality))
-    print(f"{artifact.uid} {artifact.key}: {spec.relative_to(REPO_ROOT)}, modality {modality}")
+    line = f"{artifact.uid} {artifact.key}: {spec.relative_to(REPO_ROOT)}, modality {modality}"
+    if args.dry_run:
+      step = annotation_step(_has_format_schema(artifact, spec), _has_repr(artifact), args.force)
+      line += f", {DRY_RUN_STEPS[step]}"
+    print(line)
   if args.dry_run or not todo:
     return
 
   ln.track("rduBFeXpb7eO", project=PROJECT)
   for artifact, spec, modality in todo:
-    annotated = annotate_artifact(artifact, spec, modality=modality, force=args.force)
-    print(f"{artifact.uid}: {'annotated' if annotated else 'already annotated'}")
+    step = annotate_artifact(artifact, spec, modality=modality, force=args.force)
+    print(f"{artifact.uid}: {DONE_STEPS[step]}")
   ln.finish()
 
 
