@@ -45,7 +45,6 @@ from pathlib import Path
 import anndata as ad
 import bionty as bt
 import lamindb as ln
-import mudata
 import numpy as np
 import pandas as pd
 import yaml
@@ -405,6 +404,8 @@ def _mudata_repr(root):
   MuData aligns the global obs and var with those of the modalities, so the skeletons have
   their actual indices.
   """
+  import mudata
+
   mods = {modality: _anndata_skeleton(root["mod"][modality]) for modality in _members(root["mod"])}
   order = root["mod"].attrs.get("mod-order")
   if order is not None and all(modality in mods for modality in order):

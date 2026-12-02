@@ -14,6 +14,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 import annotate_artifacts  # noqa: E402
 
 
+def test_import_without_mudata():
+  # the test resource scripts of AnnData datasets import this module without mudata installed
+  import subprocess
+
+  code = "import sys; sys.modules['mudata'] = None; import annotate_artifacts"
+  subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parent, check=True)
+
+
 def test_describe_dataframe_with_nullable_string_index(tmp_path):
   # with pandas 3, anndata writes string indexes as nullable string arrays (a group), as
   # the OP3 loader does

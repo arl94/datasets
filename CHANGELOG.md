@@ -90,6 +90,8 @@
 
 * NEW FUNCTIONALITY: `scripts/lamin/annotate_artifacts.py` stores the `repr()` of an AnnData or MuData dataset as the `repr` feature of its artifact, built from the metadata of the store without loading its data. Artifacts annotated earlier only get their `repr`.
 
+* BUG FIX: `scripts/lamin/annotate_artifacts.py` imports `mudata` only to describe a MuData dataset, so the test resource scripts of AnnData datasets, which don't install it, run again.
+
 * MINOR CHANGE: The OP3 loader keeps the counts and the cell and gene metadata only, not the results of the analysis in the GEO h5ad (`.raw`, embeddings, the kNN graph, HTO and protein counts, highly variable genes, clusters, marker genes). Its test runs on a small synthetic h5ad instead of downloading the full dataset.
 
 # datasets v0.1.0
