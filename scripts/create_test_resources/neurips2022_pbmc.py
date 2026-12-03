@@ -18,7 +18,7 @@ The cells are annotated with seven progenitor cell types. The cell types of the 
 cells in the private test set of the competition were not released, and are labelled
 `hidden`.
 
-The source files are stored in the private LaminDB instance `openproblems/private`, so you
+The source files are stored in the private LaminDB instance `openproblems-bio/private`, so you
 need access to it to run this script. The test resources themselves are public.
 
 Run from the root of the repository:

@@ -13,7 +13,7 @@ Each script in this directory creates one set of test resources: it runs a workf
 | `openproblems_op3.py` | `resources_test/datasets/openproblems_op3` |
 | `scicar_cell_lines.py` | `resources_test/datasets/scicar_cell_lines` |
 
-The source files of `neurips2022_pbmc.py` are not public. They are stored in the private instance [`openproblems/private`](https://lamin.ai/openproblems/private), and `helpers.fetch_private()` records them in the parameters of the run rather than as its inputs, so that their records are not copied into the public instance.
+The source files of `neurips2022_pbmc.py` are not public. They are stored in the private instance [`openproblems-bio/private`](https://lamin.ai/openproblems-bio/private), and `helpers.fetch_private()` records them in the parameters of the run rather than as its inputs, so that their records are not copied into the public instance.
 
 `pancreas.py` and `scicar_cell_lines.py` use the deprecated openproblems v1 datasets. Their collections stay available, but new tests should use the CELLxGENE and NeurIPS test resources instead.
 

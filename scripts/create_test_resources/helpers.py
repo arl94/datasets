@@ -50,7 +50,7 @@ def link_to_github(script):
   transform.save()
 
 
-def fetch_private(key, instance="openproblems/private"):
+def fetch_private(key, instance="openproblems-bio/private"):
   """Download an artifact from a private instance, return its local path.
 
   Tracking it as a run input would copy its record into this public instance, so its

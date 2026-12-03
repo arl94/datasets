@@ -5,7 +5,7 @@
 """Load the NeurIPS 2022 multimodal datasets on de.NBI and publish them to LaminDB.
 
 The competition data, merged per modality, is not public: it is read from the private
-instance openproblems/private, by artifact uid. The Multiome ATAC file is 16 GB, so that
+instance openproblems-bio/private, by artifact uid. The Multiome ATAC file is 16 GB, so that
 dataset gets more memory and time.
 
 Run from the root of the repository:
@@ -15,7 +15,7 @@ Run from the root of the repository:
 
 import helpers
 
-PRIVATE = "lamin://openproblems/private/artifact"
+PRIVATE = "lamin://openproblems-bio/private/artifact"
 
 DATASETS = [
   {

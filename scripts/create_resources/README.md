@@ -48,7 +48,7 @@ Every dataset is a run of its own, since nf-lamin links each artifact a run publ
 ## Setup
 
 * `tw` is logged in to the Seqera workspace with the `denbi_bibigrid_cpu` compute environment.
-* The Seqera workspace has a secret `LAMIN_BOT_API_KEY`, the API key of a Lamin user that can write to the instance and read [`openproblems/private`](https://lamin.ai/openproblems/private), which holds the NeurIPS 2022 source files.
+* The Seqera workspace has a secret `LAMIN_BOT_API_KEY`, the API key of a Lamin user that can write to the instance and read [`openproblems-bio/private`](https://lamin.ai/openproblems-bio/private), which holds the NeurIPS 2022 source files.
 * `build/main` is up to date with the commit you want to run.
 
 The Nextflow config is [`common/nextflow_helpers/labels_denbi.config`](../../common/nextflow_helpers/labels_denbi.config), then [`src/config/lamin_denbi.config`](../../src/config/lamin_denbi.config), which sets up nf-lamin, makes a failed dataset fail the run, and keeps the private inputs out of the public instance.
