@@ -1,6 +1,6 @@
 # Test resources
 
-Each script in this directory creates one set of test resources: it runs a workflow of this repository on a small subset of a dataset and stores the outputs in the public LaminDB instance [`openproblems/data-dev`](https://lamin.ai/openproblems/data-dev), as one artifact per file grouped in a collection.
+Each script in this directory creates one set of test resources: it runs a workflow of this repository on a small subset of a dataset and stores the outputs in the public LaminDB instance [`openproblems-bio/openproblems-staging`](https://lamin.ai/openproblems-bio/openproblems-staging), as one artifact per file grouped in a collection.
 
 | Script | Collection |
 |---|---|
@@ -19,7 +19,7 @@ The source files of `neurips2022_pbmc.py` are not public. They are stored in the
 
 ## Running a script
 
-You need Docker, Nextflow, the components built with `viash ns build --setup cachedbuild`, and write access to `openproblems/data-dev`. The `.lamin` directory in the root of this repository connects it to that instance, so run the scripts from there. Each script lists its dependencies, so `uv` installs them:
+You need Docker, Nextflow, the components built with `viash ns build --setup cachedbuild`, and write access to `openproblems-bio/openproblems-staging`. The `.lamin` directory in the root of this repository connects it to that instance, so run the scripts from there. Each script lists its dependencies, so `uv` installs them:
 
 ```bash
 uv run scripts/create_test_resources/cxg_mouse_pancreas_atlas.py

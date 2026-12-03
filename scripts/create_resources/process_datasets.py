@@ -15,7 +15,7 @@ Run from the root of the repository, after the load runs have finished:
 
 and annotate the results once the runs have finished:
 
-    uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --key-prefix scrnaseq/
+    uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
 """
 
 import re

@@ -28,7 +28,7 @@ def test_config_order(tmp_path):
   config = launch(tmp_path).config.read_text()
   denbi = config.index("executor = 'slurm'")
   lamin = config.index("nf-lamin@")
-  instance = config.index("instance = 'openproblems/data-dev'")
+  instance = config.index("instance = 'openproblems-bio/openproblems-staging'")
   assert denbi < lamin < instance
   assert "450.GB" not in config
 
@@ -60,12 +60,12 @@ def test_state_files_not_published():
 
 def test_large_config(tmp_path):
   config = launch(tmp_path, large=True).config.read_text()
-  assert config.index("instance = 'openproblems/data-dev'") < config.index("450.GB")
+  assert config.index("instance = 'openproblems-bio/openproblems-staging'") < config.index("450.GB")
 
 
 def test_params_publish_to_lamin(tmp_path):
   params = yaml.safe_load(launch(tmp_path, params={"param_list": [{"id": "foo"}], "publish_dir": "s3://elsewhere"}).params.read_text())
-  assert params["publish_dir"] == "lamin://openproblems/data-dev?prefix=scrnaseq"
+  assert params["publish_dir"] == "lamin://openproblems-bio/openproblems-staging?prefix=scrnaseq"
   assert params["param_list"] == [{"id": "foo"}]
 
 

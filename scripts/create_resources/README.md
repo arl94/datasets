@@ -33,15 +33,15 @@ uv run scripts/create_resources/process_datasets.py scrnaseq
 uv run scripts/create_resources/process_datasets.py multimodal
 
 # once the process runs have finished: annotate
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --key-prefix scrnaseq/
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --key-prefix multimodal/
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix multimodal/
 ```
 
 Every script takes these options:
 
 * `--ids a,b`: only launch these datasets, e.g. `--ids cellxgene_census/dkd`.
 * `--dry-run`: write the Nextflow config and parameters and print where they are, without launching.
-* `--instance`: the Lamin instance to publish to. It defaults to `$LAMIN_INSTANCE` or `openproblems/data-dev`; any other instance also needs `ALLOW_INSTANCE=1`.
+* `--instance`: the Lamin instance to publish to. It defaults to `$LAMIN_INSTANCE` or `openproblems-bio/openproblems-staging`; any other instance also needs `ALLOW_INSTANCE=1`.
 
 Every dataset is a run of its own, since nf-lamin links each artifact a run publishes to every artifact the run read. Datasets marked `large` (Tabula Sapiens, the Human Retina Cell Atlas, OP3 and the NeurIPS 2022 Multiome) get up to 450 GB of memory and 48 hours per step ([`src/config/large_datasets.config`](../../src/config/large_datasets.config)).
 

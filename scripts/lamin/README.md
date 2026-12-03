@@ -6,13 +6,13 @@ Run it after anything that published datasets, be it a Nextflow run or a script.
 
 ```bash
 # everything a run created
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --run <run uid>
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --run <run uid>
 
 # the latest version of every artifact under a key prefix
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --key-prefix scrnaseq/
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --key-prefix scrnaseq/
 
 # specific artifacts, with a file format other than the one derived from the key
-uv run scripts/lamin/annotate_artifacts.py --instance openproblems/data-dev --artifact <uid> --spec src/api/file_raw.yaml
+uv run scripts/lamin/annotate_artifacts.py --instance openproblems-bio/openproblems-staging --artifact <uid> --spec src/api/file_raw.yaml
 ```
 
 The file format of an artifact follows from the end of its key (`raw.anndata.zarr` is a raw dataset, `dataset.anndata.zarr` a common dataset, `raw.mudata.zarr` and `dataset.mudata.zarr` their multimodal counterparts) and the modality from its start (`scrnaseq/...`); `--spec` and `--modality` override them. Add `--dry-run` to see what would be annotated.

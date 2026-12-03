@@ -13,7 +13,7 @@ from pathlib import Path
 
 import lamindb as ln
 
-INSTANCE = "openproblems/data-dev"
+INSTANCE = "openproblems-bio/openproblems-staging"
 PROJECT = "openproblems-bio/datasets"
 REPO_URL = "https://github.com/openproblems-bio/datasets"
 

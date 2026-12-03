@@ -32,10 +32,10 @@ repositories:
 info:
   test_resources:
     # created by scripts/create_test_resources/cxg_mouse_pancreas_atlas.py
-    - path: lamin://openproblems/data-dev/collection/Ajn1Lo8zZomVzKtQ0006
+    - path: lamin://openproblems-bio/openproblems-staging/collection/Ajn1Lo8zZomVzKtQ0006
       dest: resources_test/common/cxg_mouse_pancreas_atlas
       strip_prefix: resources_test/datasets/cxg_mouse_pancreas_atlas/
     # created by scripts/create_test_resources/neurips2021_bmmc.py
-    - path: lamin://openproblems/data-dev/collection/PnooFh88ZnOarg4G0002
+    - path: lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002
       dest: resources_test/common/openproblems_neurips2021
       strip_prefix: resources_test/datasets/openproblems_neurips2021/

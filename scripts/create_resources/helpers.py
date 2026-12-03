@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_INSTANCE = "openproblems/data-dev"
+DEFAULT_INSTANCE = "openproblems-bio/openproblems-staging"
 PREFIXES = ("scrnaseq", "multimodal")
 
 
@@ -29,7 +29,7 @@ class Launch:
 
 
 def resolve_instance(instance=None):
-  """The instance to publish to; anything but openproblems/data-dev needs ALLOW_INSTANCE=1."""
+  """The instance to publish to; anything but openproblems-bio/openproblems-staging needs ALLOW_INSTANCE=1."""
   instance = instance or os.environ.get("LAMIN_INSTANCE") or DEFAULT_INSTANCE
   if instance != DEFAULT_INSTANCE and os.environ.get("ALLOW_INSTANCE") != "1":
     raise ValueError(f"Refusing to publish to '{instance}', set ALLOW_INSTANCE=1 if you mean it")

@@ -52,5 +52,5 @@ def test_load_params_are_arguments(workflow, module):
 ])
 def test_process_params_are_arguments(workflow, key):
   arguments = workflow_arguments(workflow) | {"id"}
-  param = process_datasets.raw_key_to_param(key, UID, "openproblems/data-dev")
+  param = process_datasets.raw_key_to_param(key, UID, "openproblems-bio/openproblems-staging")
   assert set(param) <= arguments, set(param) - arguments
