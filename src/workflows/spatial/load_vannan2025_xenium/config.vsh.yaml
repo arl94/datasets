@@ -1,0 +1,87 @@
+name: load_vannan2025_xenium
+namespace: workflows/spatial
+description: |
+  Load one sample of the Xenium data of Vannan et al. (2025, GEO GSE250346), with the cell types of
+  the authors, and store it as a raw spatial dataset.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The Xenium output of the sample, as for `load_tenx_xenium`.
+          This can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7990nnn/GSM7990540/suppl/GSM7990540_output-XETG00048__0003817__VUHD116A__20230308__003730.tar.gz
+      - name: --input_rds
+        type: file
+        direction: input
+        description: |
+          The Seurat object with the cell types of all samples, as an RDS file.
+          This can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_Seurat_GSE250346_CORRECTED_SEE_RDS_README_082024.rds
+      - name: --sample
+        type: string
+        description: The name of the sample in the Seurat object, which is the one in the name of its Xenium archive.
+        required: true
+        example: VUHD116A
+  - __merge__: /src/api/arguments_xenium_source_descriptions.yaml
+    description: |
+      Who made each item of the dataset and how, in one or two sentences. Stored in the `attrs` of the store.
+      For the items that come from the output of the vendor, the default names the software and its version.
+    arguments:
+      - name: --cell_type_source_description
+        type: string
+        description: Who made the cell types, and how. The default holds for every sample.
+        default: >-
+          The authors clustered the nuclei of all 45 samples with the Leiden algorithm, on the transcripts that lie in
+          a nucleus, and clustered again within each lineage and, for epithelial and immune cells, each sublineage.
+          They labelled the clusters using marker genes and spatial information, including cell morphology and
+          histological features, and revised the labels as they split the lineages.
+  - name: Dataset metadata
+    description: Information about the dataset that will be stored in the `attrs` of the store.
+    arguments:
+      - name: --id
+        type: string
+        description: Unique identifier of the dataset.
+        required: true
+      - name: --dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - name: --dataset_url
+        type: string
+        description: Link to the original source of the dataset.
+        required: false
+      - name: --dataset_reference
+        type: string
+        multiple: true
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+      - name: --dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: --dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/vannan2025_annotations
+  - name: workflows/spatial/load_tenx_xenium
+runners:
+  - type: nextflow

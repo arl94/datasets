@@ -1,0 +1,49 @@
+name: vannan2025_annotations
+namespace: loaders/spatial
+description: |
+  Get the cell types of one sample from the Seurat object of Vannan et al. (2025,
+  https://doi.org/10.1038/s41588-025-02080-x, GEO GSE250346), as a CSV file with annotations for
+  `loaders/spatial/tenx_xenium`.
+
+  The columns are renamed (`final_CT` to `cell_type`, `final_lineage` to `cell_type_lineage`) and only
+  the cells of the sample are kept. The labels are copied as they are.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The Seurat object, as an RDS file. In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE250nnn/GSE250346/suppl/GSE250346_Seurat_GSE250346_CORRECTED_SEE_RDS_README_082024.rds
+      - name: --sample
+        type: string
+        description: The sample to keep, named as in the Xenium archives in GEO.
+        required: true
+        example: VUHD116A
+  - name: Outputs
+    arguments:
+      - name: --output
+        type: file
+        direction: output
+        description: |
+          A CSV file with one row per annotated cell of the sample, and the columns `cell_id`, `cell_type` and
+          `cell_type_lineage`. Missing values are empty.
+        required: true
+        example: annotations.csv
+resources:
+  - type: r_script
+    path: script.R
+test_resources:
+  - type: r_script
+    path: test.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      # reading the object of 1.6 million cells takes 16 GB
+      label: [lowtime, lowmem, lowcpu]

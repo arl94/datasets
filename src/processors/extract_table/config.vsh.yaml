@@ -1,0 +1,36 @@
+name: extract_table
+namespace: processors
+description: |
+  Extract the table of a spatial SpatialData store as an AnnData zarr, so that the components
+  for AnnData can process it. The table is written as it is, including its
+  `uns["spatialdata_attrs"]` and `obsm["spatial"]`. The other elements of the store are not read.
+arguments:
+  - name: --input
+    __merge__: /src/api/file_spatial_raw.yaml
+    direction: input
+    required: true
+  - name: --output
+    type: file
+    direction: output
+    required: true
+    description: The table of the store, as an AnnData zarr.
+    example: table.anndata.zarr
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [lowtime, midmem, lowcpu]

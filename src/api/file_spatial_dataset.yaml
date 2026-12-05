@@ -1,194 +1,431 @@
 type: file
-example: "resources_test/common/mouse_brain_coronal/dataset.anndata.zarr"
-label: "Common dataset"
-summary: An unprocessed dataset as output by the common dataset processing pipeline.
+example: "dataset.spatialdata.zarr"
+label: "Common spatial dataset"
+summary: A spatial dataset processed by the common spatial processing pipeline.
 description: |
-  This dataset contains both raw counts and normalized data matrices.
+  A SpatialData store whose table contains raw counts, normalised values, a PCA embedding, a selection of highly variable features and a kNN graph.
+
+  Every element stores its coordinates in its own (intrinsic) units and has exactly one transformation, to the coordinate system `global`. Positions from different elements are compared after transforming them to `global`: in a Xenium store, for example, the transcripts and polygons are in micrometers and the table's `obsm['spatial']` is in pixels of the image, which are the units of `global`.
+
+  The observations are stored in one table, `table`, which annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots. Which images, labels, points and shapes exist depends on the technology.
+
+  Two attrs say where each item of a dataset comes from: `<item>_source`, and `<item>_source_description` (one or two sentences: who made it and how). `author` means provided or verified by people: the authors of the dataset, or the curators of a vendor. For something that is measured, such as an image or the counts, it means that the authors provided their own. `vendor` means the output of an automated vendor pipeline, such as Xenium Onboard Analysis, or of the instrument. Only cell types, segmentations and spatial domains are ground truth, and only when they are from `author`. A dataset must have at least one of these three from `author`.
+
+  Dataset metadata is stored in the `attrs` of the store. The format of the observation metadata is derived from the [CELLxGENE schema v4.0.0](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/4.0.0/schema.md).
 info:
   format:
-    type: anndata_zarr
-    layers: 
-      - type: integer
-        name: counts
-        description: Raw counts
-        required: true
-      - type: double
-        name: normalized
-        description: Normalised expression values
-        required: true
-    obs:
-      - type: string
-        name: dataset_id
-        description: Identifier for the dataset from which the cell data is derived, useful for tracking and referencing purposes.
-        required: false
-      - type: string
-        name: assay
-        description: Type of assay used to generate the cell data, indicating the methodology or technique employed.
-        required: false
-      - type: string
-        name: assay_ontology_term_id
-        description: Experimental Factor Ontology (`EFO:`) term identifier for the assay, providing a standardized reference to the assay type.
-        required: false
-      - type: string
-        name: cell_type
-        description: Classification of the cell type based on its characteristics and function within the tissue or organism.
-        required: false
-      - type: string
-        name: cell_type_ontology_term_id
-        description: Cell Ontology (`CL:`) term identifier for the cell type, offering a standardized reference to the specific cell classification.
-        required: false
-      - type: string
-        name: development_stage
-        description: Stage of development of the organism or tissue from which the cell is derived, indicating its maturity or developmental phase.
-        required: false
-      - type: string
-        name: development_stage_ontology_term_id
-        description: |
-          Ontology term identifier for the developmental stage, providing a standardized reference to the organism's developmental phase.
-          If the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Developmental Stages (`HsapDv:`) ontology is used.  
-          If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`), then the Mouse Developmental Stages (`MmusDv:`) ontology is used.
-          Otherwise, the Uberon (`UBERON:`) ontology is used.
-        required: false
-      - type: string
-        name: disease
-        description: Information on any disease or pathological condition associated with the cell or donor.
-        required: false
-      - type: string
-        name: disease_ontology_term_id
-        description: |
-          Ontology term identifier for the disease, enabling standardized disease classification and referencing.
-          Must be a term from the Mondo Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the Phenotype And Trait Ontology (`PATO:`).
-        required: false
-      - type: string
-        name: donor_id
-        description: Identifier for the donor from whom the cell sample is obtained.
-        required: false
-      - type: boolean
-        name: is_primary_data
-        description: Indicates whether the data is primary (directly obtained from experiments) or has been computationally derived from other primary data.
-        required: false
-      - type: string
-        name: organism
-        description: Organism from which the cell sample is obtained.
-        required: false    
-      - type: string
-        name: organism_ontology_term_id
-        description: |
-          Ontology term identifier for the organism, providing a standardized reference for the organism.
-          Must be a term from the NCBI Taxonomy Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.
-        required: false
-      - type: string
-        name: self_reported_ethnicity
-        description: Ethnicity of the donor as self-reported, relevant for studies considering genetic diversity and population-specific traits.
-        required: false
-      - type: string
-        name: self_reported_ethnicity_ontology_term_id
-        description: |
-          Ontology term identifier for the self-reported ethnicity, providing a standardized reference for ethnic classifications.
-          If the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Ancestry Ontology (`HANCESTRO:`) is used.
-        required: false
-      - type: string
-        name: sex
-        description: Biological sex of the donor or source organism, crucial for studies involving sex-specific traits or conditions.
-        required: false
-      - type: string
-        name: sex_ontology_term_id
-        description: Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.
-        required: false
-      - type: string
-        name: suspension_type
-        description: Type of suspension or medium in which the cells were stored or processed, important for understanding cell handling and conditions.
-        required: false
-      - type: string
-        name: tissue
-        description: Specific tissue from which the cells were derived, key for context and specificity in cell studies.
-        required: false
-      - type: string
-        name: tissue_ontology_term_id
-        description: |
-          Ontology term identifier for the tissue, providing a standardized reference for the tissue type.
-          For organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).
-          For cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.
-        required: false
-      - type: string
-        name: tissue_general
-        description: General category or classification of the tissue, useful for broader grouping and comparison of cell data.
-        required: false
-      - type: string
-        name: tissue_general_ontology_term_id
-        description: |
-          Ontology term identifier for the general tissue category, aiding in standardizing and grouping tissue types.
-          For organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).
-          For cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.
-        required: false
-      - type: string
-        name: batch
-        description: A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.
-        required: false
-      - type: integer
-        name: soma_joinid
-        description: If the dataset was retrieved from CELLxGENE census, this is a unique identifier for the cell.
-        required: false
-    obsm: 
-      - type: double
-        name: spatial
-        description: Spatial coordinates of the cells in the format `x, y`.
-        required: true
-    var:
-      - type: string
-        name: feature_id
-        description: Unique identifier for the feature, usually a ENSEMBL gene id.
-        # TODO: make this required once openproblems_v1 dataloader supports it
-        required: false
-      - type: string
-        name: feature_name
-        description: A human-readable name for the feature, usually a gene symbol.
-        # TODO: make this required once the dataloader supports it
-        required: true
-      - type: integer
-        name: soma_joinid
-        description: If the dataset was retrieved from CELLxGENE census, this is a unique identifier for the feature.
-        required: false
-    uns:
+    type: spatialdata_zarr
+    attrs:
       - type: string
         name: dataset_id
         description: A unique identifier for the dataset. This is different from the `obs.dataset_id` field, which is the identifier for the dataset from which the cell data is derived.
         required: true
-      - name: dataset_name
-        type: string
+      - type: string
+        name: dataset_name
         description: A human-readable name for the dataset.
         required: true
       - type: string
         name: dataset_url
         description: Link to the original source of the dataset.
         required: false
-      - name: dataset_reference
-        type: string
+      - type: string
+        name: dataset_reference
         description: Bibtex reference of the paper in which the dataset was published.
         required: false
         multiple: true
-      - name: dataset_summary
-        type: string
+      - type: string
+        name: dataset_summary
         description: Short description of the dataset.
         required: true
-      - name: dataset_description
-        type: string
+      - type: string
+        name: dataset_description
         description: Long description of the dataset.
         required: true
-      - name: dataset_organism
-        type: string
-        description: The organism of the sample in the dataset.
+      - type: double
+        name: micrometers_per_unit
+        description: Size of one unit of the `global` coordinate system, in micrometers. Absent when the physical scale is unknown.
         required: false
-        multiple: true
-      - name: dataset_technology 
-        type: string
-        description: The technology used to generate the dataset.
-        required: false 
-      - name: dataset_organ
-        type: string
-        description: The organ of the sample in the dataset.
+      - type: string
+        name: image_source
+        description: |
+          Where the `image` comes from: `author` or `vendor`.
+          Only present when the store has an `image`.
         required: false
-      - name: dataset_tissue
-        type: string
-        description: The tissue of the sample in the dataset.
+      - type: string
+        name: image_source_description
+        description: |
+          Who made the `image`, and how, in one or two sentences.
+          Only present when the store has an `image`.
         required: false
+      - type: string
+        name: he_image_source
+        description: |
+          Where the `he_image` comes from: `author` or `vendor`.
+          Only present when the store has an `he_image`.
+        required: false
+      - type: string
+        name: he_image_source_description
+        description: |
+          Who made the `he_image`, and how, in one or two sentences.
+          Only present when the store has an `he_image`.
+        required: false
+      - type: string
+        name: transcripts_source
+        description: |
+          Where the `transcripts` come from: `author` or `vendor`.
+          Only present when the store has `transcripts`.
+        required: false
+      - type: string
+        name: transcripts_source_description
+        description: |
+          Who made the `transcripts`, and how, in one or two sentences.
+          Only present when the store has `transcripts`.
+        required: false
+      - type: string
+        name: nucleus_segmentation_source
+        description: |
+          Where the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`) comes from: `author` or `vendor`.
+          Only present when the dataset has a nucleus segmentation.
+        required: false
+      - type: string
+        name: nucleus_segmentation_source_description
+        description: |
+          Who made the nucleus segmentation (`nucleus_labels`, `nucleus_boundaries`), and how, in one or two sentences.
+          Only present when the dataset has a nucleus segmentation.
+        required: false
+      - type: string
+        name: cell_segmentation_source
+        description: |
+          Where the cell segmentation (`cell_labels`, `cell_boundaries`) comes from: `author` or `vendor`.
+          Only present when the dataset has a cell segmentation.
+        required: false
+      - type: string
+        name: cell_segmentation_source_description
+        description: |
+          Who made the cell segmentation (`cell_labels`, `cell_boundaries`), and how, in one or two sentences.
+          Only present when the dataset has a cell segmentation.
+        required: false
+      - type: string
+        name: transcript_assignment_source
+        description: |
+          Where the assignment of transcripts to cells (`cell_id` of the `transcripts` points) comes from: `author` or `vendor`.
+          Only present when transcripts are assigned to cells.
+        required: false
+      - type: string
+        name: transcript_assignment_source_description
+        description: |
+          Who made the assignment of transcripts to cells (`cell_id` of the `transcripts` points), and how, in one or two sentences.
+          Only present when transcripts are assigned to cells.
+        required: false
+      - type: string
+        name: positions_source
+        description: |
+          Where the positions of the cells (`cell_circles`) or of the spots (`spots`) come from: `author` or `vendor`.
+          Only present when the store has `cell_circles` or `spots`.
+        required: false
+      - type: string
+        name: positions_source_description
+        description: |
+          Who made the positions of the cells (`cell_circles`) or of the spots (`spots`), and how, in one or two sentences.
+          Only present when the store has `cell_circles` or `spots`.
+        required: false
+      - type: string
+        name: counts_source
+        description: |
+          Where the `counts` of the table come from: `author` or `vendor`.
+        required: true
+      - type: string
+        name: counts_source_description
+        description: |
+          Who made the `counts` of the table, and how, in one or two sentences.
+        required: true
+      - type: string
+        name: cell_type_source
+        description: |
+          Where the `cell_type` annotations of the table come from. Always `author`.
+          Only present when the table has cell type annotations.
+        required: false
+      - type: string
+        name: cell_type_source_description
+        description: |
+          Who made the `cell_type` annotations of the table, and how, in one or two sentences.
+          Only present when the table has cell type annotations.
+        required: false
+      - type: string
+        name: spatial_domain_source
+        description: |
+          Where the `spatial_domain` annotations of the table come from. Always `author`.
+          Only present when the table has spatial domain annotations.
+        required: false
+      - type: string
+        name: spatial_domain_source_description
+        description: |
+          Who made the `spatial_domain` annotations of the table, and how, in one or two sentences.
+          Only present when the table has spatial domain annotations.
+        required: false
+    images:
+      - type: object
+        name: image
+        description: Morphology image, e.g. DAPI or another fluorescence stain. Channel 0 is the nuclear stain when there is one.
+        required: false
+      - type: object
+        name: he_image
+        description: H&E stained image.
+        required: false
+    labels:
+      - type: object
+        name: cell_labels
+        description: Cell segmentation mask.
+        required: false
+      - type: object
+        name: nucleus_labels
+        description: Nucleus segmentation mask.
+        required: false
+    points:
+      - type: dataframe
+        name: transcripts
+        description: Location of each detected transcript.
+        required: false
+        columns:
+          - type: double
+            name: x
+            description: x-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: y
+            description: y-coordinate of the transcript, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: z
+            description: z-coordinate of the transcript, in the intrinsic units of the element.
+            required: false
+          - type: categorical
+            name: feature_name
+            description: Name of the feature the transcript was detected for. Genes match `feature_name` of the table's `var`; features that are not genes (control probes, blanks) can occur in the transcripts without being in the table.
+            required: true
+          - type: string
+            name: cell_id
+            description: |
+              The cell the transcript is assigned to, as an obs name of the table. Missing for transcripts that are not assigned to a cell.
+            required: false
+          - type: boolean
+            name: overlaps_nucleus
+            description: Whether the transcript overlaps with a nucleus.
+            required: false
+          - type: long
+            name: transcript_id
+            description: Unique identifier of the transcript.
+            required: false
+          - type: double
+            name: qv
+            description: Quality value of the transcript.
+            required: false
+    shapes:
+      - type: dataframe
+        name: cell_boundaries
+        description: Cell boundaries, as polygons.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Polygon of the cell boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+      - type: dataframe
+        name: nucleus_boundaries
+        description: Nucleus boundaries, as polygons.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Polygon of the nucleus boundary, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+      - type: dataframe
+        name: cell_circles
+        description: Centroids of the cells or nuclei, as circles, for datasets without cell or nucleus boundaries.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Centroid of the cell or nucleus, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: radius
+            description: Radius of the circle, in the intrinsic units of the element.
+            required: true
+      - type: dataframe
+        name: spots
+        description: Spots, beads, bins or grid pixels of a spot-based technology, as circles.
+        required: false
+        columns:
+          - type: object
+            name: geometry
+            description: Centre of the spot, in the intrinsic units of the element; use its transformation to `global` to compare it with other elements.
+            required: true
+          - type: double
+            name: radius
+            description: Radius of the spot, in the intrinsic units of the element.
+            required: true
+    tables:
+      - type: anndata
+        name: table
+        description: Raw counts, normalised values and metadata of the observations (cells or spots). Annotates exactly one of `cell_labels`, `cell_boundaries` or `cell_circles` when the observations are cells, or `spots` when they are spots.
+        required: true
+        layers:
+          - type: integer
+            name: counts
+            description: Raw counts
+            required: true
+          - type: double
+            name: normalized
+            description: Normalised expression values
+            required: true
+        obs:
+          - type: string
+            name: assay
+            description: Type of assay used to generate the cell data, indicating the methodology or technique employed.
+            required: false
+          - type: string
+            name: assay_ontology_term_id
+            description: Experimental Factor Ontology (`EFO:`) term identifier for the assay, providing a standardized reference to the assay type.
+            required: true
+          - type: string
+            name: cell_type
+            description: Classification of the cell type based on its characteristics and function within the tissue or organism.
+            required: false
+          - type: string
+            name: cell_type_ontology_term_id
+            description: Cell Ontology (`CL:`) term identifier for the cell type, offering a standardized reference to the specific cell classification.
+            required: false
+          - type: string
+            name: development_stage
+            description: Stage of development of the organism or tissue from which the cell is derived, indicating its maturity or developmental phase.
+            required: false
+          - type: string
+            name: development_stage_ontology_term_id
+            description: |
+              Ontology term identifier for the developmental stage, providing a standardized reference to the organism's developmental phase.
+
+              If the organism is human (`organism_ontology_term_id == 'NCBITaxon:9606'`), then the Human Developmental Stages (`HsapDv:`) ontology is used.  
+              If the organism is mouse (`organism_ontology_term_id == 'NCBITaxon:10090'`), then the Mouse Developmental Stages (`MmusDv:`) ontology is used.
+              Otherwise, the Uberon (`UBERON:`) ontology is used.
+            required: false
+          - type: string
+            name: disease
+            description: Information on any disease or pathological condition associated with the cell or donor.
+            required: false
+          - type: string
+            name: disease_ontology_term_id
+            description: |
+              Ontology term identifier for the disease, enabling standardized disease classification and referencing.
+
+              Must be a term from the Mondo Disease Ontology (`MONDO:`) ontology term, or `PATO:0000461` from the Phenotype And Trait Ontology (`PATO:`).
+            required: false
+          - type: string
+            name: donor_id
+            description: Identifier for the donor from whom the cell sample is obtained.
+            required: false
+          - type: string
+            name: organism
+            description: Organism from which the cell sample is obtained.
+            required: false
+          - type: string
+            name: organism_ontology_term_id
+            description: |
+              Ontology term identifier for the organism, providing a standardized reference for the organism.
+
+              Must be a term from the NCBI Taxonomy Ontology (`NCBITaxon:`) which is a child of `NCBITaxon:33208`.
+            required: true
+          - type: string
+            name: sex
+            description: Biological sex of the donor or source organism, crucial for studies involving sex-specific traits or conditions.
+            required: false
+          - type: string
+            name: sex_ontology_term_id
+            description: Ontology term identifier for the biological sex, ensuring standardized classification of sex. Only `PATO:0000383`, `PATO:0000384` and `PATO:0001340` are allowed.
+            required: false
+          - type: string
+            name: tissue
+            description: Specific tissue from which the cells were derived, key for context and specificity in cell studies.
+            required: false
+          - type: string
+            name: tissue_ontology_term_id
+            description: |
+              Ontology term identifier for the tissue, providing a standardized reference for the tissue type.
+
+              For organoid or tissue samples, the Uber-anatomy ontology (`UBERON:`) is used. The term ids must be a child term of `UBERON:0001062` (anatomical entity).
+              For cell cultures, the Cell Ontology (`CL:`) is used. The term ids cannot be `CL:0000255`, `CL:0000257` or `CL:0000548`.
+            required: true
+          - type: string
+            name: batch
+            description: A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.
+            required: false
+          - type: string
+            name: spatial_domain
+            description: Region or domain of the tissue the observation belongs to.
+            required: false
+          - type: double
+            name: size_factors
+            description: The size factors created by the normalisation method, if any.
+            required: false
+        var:
+          - type: string
+            name: feature_id
+            description: Unique identifier for the feature, usually a ENSEMBL gene id.
+            required: false
+          - type: string
+            name: feature_name
+            description: A human-readable name for the feature, usually a gene symbol.
+            required: true
+          - type: boolean
+            name: hvg
+            description: Whether or not the feature is considered to be a 'highly variable gene'
+            required: true
+          - type: double
+            name: hvg_score
+            description: A score for the feature indicating how highly variable it is.
+            required: true
+        obsm:
+          - type: double
+            name: spatial
+            description: Spatial coordinates of the observations in the format `x, y`, in units of the `global` coordinate system.
+            required: true
+          - type: double
+            name: X_pca
+            description: The resulting PCA embedding.
+            required: true
+        varm:
+          - type: double
+            name: pca_loadings
+            description: The PCA loadings matrix.
+            required: true
+        obsp:
+          - type: double
+            name: knn_distances
+            description: K nearest neighbors distance matrix.
+            required: true
+          - type: double
+            name: knn_connectivities
+            description: K nearest neighbors connectivities matrix.
+            required: true
+        uns:
+          - type: object
+            name: spatialdata_attrs
+            description: SpatialData's link from the table to the element it annotates (`region`, `region_key` and `instance_key`).
+            required: true
+          - type: string
+            name: normalization_id
+            description: "Which normalization was used"
+            required: true
+          - type: object
+            name: pca_variance
+            description: The PCA variance objects.
+            required: true
+          - type: object
+            name: knn
+            description: Supplementary K nearest neighbors data.
+            required: true
+    coordinate_systems:
+      - type: object
+        name: global
+        description: The coordinate system that every element has its one transformation to.
+        required: true

@@ -15,7 +15,7 @@ Building a dataset takes two steps, each a Nextflow run of this repository launc
 | `openproblems_neurips2022_pbmc.py` | `multimodal/load_openproblems_neurips2022_pbmc` | NeurIPS 2022 CITE-seq and Multiome |
 | `process_datasets.py` | `scrnaseq/process_scrnaseq`, `multimodal/process_multimodal` | the latest raw datasets of a modality |
 
-The spatial scripts (`tenx_visium.sh`, `zenodo.sh`, `zenodo_slidetags.sh`) still use the old setup.
+The spatial scripts (`tenx_visium.sh`, `zenodo.sh`, `zenodo_slidetags.sh`) still use the old setup, and call the AnnData spatial workflows, which are removed. They will move to the `load_*` workflows and `process_spatial`.
 
 ## Running the scripts
 

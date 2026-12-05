@@ -1,0 +1,26 @@
+name: Ontology
+arguments:
+  - name: --organism
+    type: string
+    description: Organism from which the sample is obtained. Stored in `.obs["organism"]` of the table.
+    required: false
+  - name: --organism_ontology_term_id
+    type: string
+    description: NCBI Taxonomy Ontology (`NCBITaxon:`) term identifier for the organism. Stored in `.obs["organism_ontology_term_id"]` of the table.
+    required: true
+  - name: --assay
+    type: string
+    description: Type of assay used to generate the data. Stored in `.obs["assay"]` of the table.
+    required: false
+  - name: --assay_ontology_term_id
+    type: string
+    description: Experimental Factor Ontology (`EFO:`) term identifier for the assay. Stored in `.obs["assay_ontology_term_id"]` of the table.
+    required: true
+  - name: --tissue
+    type: string
+    description: Tissue from which the sample is obtained. Stored in `.obs["tissue"]` of the table.
+    required: false
+  - name: --tissue_ontology_term_id
+    type: string
+    description: Uber-anatomy ontology (`UBERON:`) term identifier for the tissue. Stored in `.obs["tissue_ontology_term_id"]` of the table.
+    required: true

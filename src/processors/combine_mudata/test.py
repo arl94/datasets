@@ -7,8 +7,8 @@ import numpy as np
 
 ## VIASH START
 meta = {
-  "executable": "target/executable/utils/combine_mudata/combine_mudata",
-  "resources_dir": "src/utils/split_mudata",
+  "executable": "target/executable/processors/combine_mudata/combine_mudata",
+  "resources_dir": "src/processors/split_mudata",
 }
 ## VIASH END
 

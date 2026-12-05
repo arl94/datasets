@@ -1,0 +1,29 @@
+name: Source descriptions
+description: |
+  Who made each item that comes from the output of the vendor, and how, in one or two sentences. Stored in the `attrs` of the store.
+  Without one, the description names the software and its version.
+arguments:
+  - name: --image_source_description
+    type: string
+    description: Who made the morphology image, and how.
+    required: false
+  - name: --transcripts_source_description
+    type: string
+    description: Who made the transcripts, and how.
+    required: false
+  - name: --nucleus_segmentation_source_description
+    type: string
+    description: Who made the nucleus outlines, and how.
+    required: false
+  - name: --cell_segmentation_source_description
+    type: string
+    description: Who made the cell outlines, and how.
+    required: false
+  - name: --transcript_assignment_source_description
+    type: string
+    description: Who made the assignment of transcripts to cells, and how.
+    required: false
+  - name: --counts_source_description
+    type: string
+    description: Who made the counts, and how.
+    required: false

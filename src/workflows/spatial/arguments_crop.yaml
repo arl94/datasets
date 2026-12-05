@@ -1,0 +1,18 @@
+name: Cropping options
+description: Crop the dataset to a bounding box in the `global` coordinate system, e.g. to create test resources.
+arguments:
+  - name: --do_crop
+    type: boolean_true
+    description: Whether or not to crop the dataset.
+  - name: --crop_min_x
+    type: double
+    description: Minimum x coordinate of the box, in units of `global`.
+  - name: --crop_max_x
+    type: double
+    description: Maximum x coordinate of the box, in units of `global`.
+  - name: --crop_min_y
+    type: double
+    description: Minimum y coordinate of the box, in units of `global`.
+  - name: --crop_max_y
+    type: double
+    description: Maximum y coordinate of the box, in units of `global`.

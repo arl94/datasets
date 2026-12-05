@@ -39,3 +39,7 @@ info:
     - path: lamin://openproblems-bio/openproblems-staging/collection/PnooFh88ZnOarg4G0002
       dest: resources_test/common/openproblems_neurips2021
       strip_prefix: resources_test/datasets/openproblems_neurips2021/
+    # created by scripts/create_test_resources/vannan2025_lung_xenium.py
+    - path: lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001
+      dest: resources_test/common/vannan2025_lung_xenium
+      strip_prefix: resources_test/datasets/vannan2025_lung_xenium/

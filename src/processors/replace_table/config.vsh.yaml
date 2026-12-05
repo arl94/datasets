@@ -1,0 +1,41 @@
+name: replace_table
+namespace: processors
+description: |
+  Put a processed table back into a spatial SpatialData store. The raw store is copied as it is,
+  and only its table is replaced, so images, labels, points and shapes are not read and stay
+  byte for byte the same. The processed table must annotate the same element as the raw table,
+  with the same observations in the same order.
+arguments:
+  - name: --input_raw
+    __merge__: /src/api/file_spatial_raw.yaml
+    direction: input
+    required: true
+  - name: --input_table
+    type: file
+    direction: input
+    required: true
+    description: The processed table, as an AnnData zarr.
+    example: table.anndata.zarr
+  - name: --output
+    __merge__: /src/api/file_spatial_dataset.yaml
+    direction: output
+    required: true
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [lowtime, midmem, lowcpu]

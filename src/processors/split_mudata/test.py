@@ -6,8 +6,8 @@ import anndata as ad
 
 ## VIASH START
 meta = {
-  "executable": "target/executable/utils/split_mudata/split_mudata",
-  "resources_dir": "src/utils/split_mudata",
+  "executable": "target/executable/processors/split_mudata/split_mudata",
+  "resources_dir": "src/processors/split_mudata",
 }
 ## VIASH END
 

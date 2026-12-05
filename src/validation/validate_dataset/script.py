@@ -1,3 +1,5 @@
+import sys
+
 import yaml
 from openproblems.project.component_tests.run_and_check_output import check_format
 
@@ -8,6 +10,7 @@ par = {
 }
 meta = {
   "config": "target/executable/validation/validate_dataset/.config.vsh.yaml",
+  "resources_dir": "src/utils",
 }
 ## VIASH END
 
@@ -24,9 +27,25 @@ arguments = [
 inputs = [arg for arg in arguments if par.get(arg["name"].lstrip("-")) is not None]
 assert inputs, "Pass at least one of " + ", ".join(arg["name"] for arg in arguments)
 
+
+def check_ground_truth(path, header):
+  """Fail with `header` and the problems with the ground truth of a spatial dataset, one line each."""
+  # only spatial inputs need spatialdata, so the other inputs don't pay for importing it
+  import spatialdata as sd
+
+  sys.path.append(meta["resources_dir"])
+  import spatialdata_utils
+
+  spatialdata_utils.check_store(sd.read_zarr(path), header)
+
+
 for arg in inputs:
   clean_name = arg["name"].lstrip("-")
   print(f">> Checking {clean_name} against '{arg['label']}'", flush=True)
   check_format({**arg, "clean_name": clean_name, "value": par[clean_name]})
+
+  if arg.get("info", {}).get("format", {}).get("type") == "spatialdata_zarr":
+    print(f">> Checking the ground truth of {clean_name}", flush=True)
+    check_ground_truth(par[clean_name], f"File '{par[clean_name]}' ({clean_name}) does not pass the ground truth checks:")
 
 print(">> All inputs match their format", flush=True)

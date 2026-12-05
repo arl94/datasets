@@ -1,5 +1,5 @@
 name: split_mudata
-namespace: utils
+namespace: processors
 description: |
   Split a multimodal MuData store into one AnnData store per modality, so that the
   components for single-modality data can process each of them. The global `obs` is

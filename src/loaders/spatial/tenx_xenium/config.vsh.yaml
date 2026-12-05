@@ -1,0 +1,55 @@
+__merge__: /src/api/comp_spatial_loader.yaml
+name: tenx_xenium
+namespace: loaders/spatial
+description: |
+  Load the output of 10x Xenium Onboard Analysis as a raw spatial dataset: the morphology image,
+  the vendor cell and nucleus segmentation (masks and polygons), the transcripts with their
+  assignment to cells, and a table of the gene expression counts per cell. The output of the
+  vendor has no ground truth, so the cell types come from a file with annotations that people
+  provided.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The output of Xenium Onboard Analysis, as a zip, a `.tar.gz` or a directory. It must have
+          exactly one folder with an `experiment.xenium`, at any depth. An output in which Xenium Ranger imported
+          outlines (`import-segmentation`) is refused, since they may not be from the vendor.
+          In a Nextflow workflow this can also be a URL of the zip or `.tar.gz`, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip
+      - name: --input_annotations
+        type: file
+        direction: input
+        description: |
+          A CSV file, optionally gzipped, with one row per annotated cell. The rows are joined to the cells by
+          cell id. Cells without a row get missing values; a row whose cell is not in the data is an error.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: annotations.csv.gz
+  - __merge__: /src/api/arguments_xenium_annotations.yaml
+  - __merge__: /src/api/arguments_xenium_source_descriptions.yaml
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+    setup:
+      - type: python
+        packages: ["spatialdata-io==0.7.1"]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [highmem, midcpu, midtime]

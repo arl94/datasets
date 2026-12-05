@@ -1,0 +1,65 @@
+name: crop_spatial
+namespace: processors
+description: |
+  Crop a spatial dataset to a bounding box in the `global` coordinate system, e.g. to create
+  test resources.
+
+  The crop follows the rule of SpatialData's bounding box query: images and labels are cut at
+  the box, points are kept when they lie inside it, polygons are kept whole when they intersect
+  it, and circles when their centre lies inside it. The table keeps exactly the cells or spots
+  that remain in the element it annotates: those whose polygon intersects the box, whose circle
+  centre lies inside it, or whose label has a pixel inside it. A cell on the border of the box is
+  kept whole in the table, with all of its counts, and its centroid may lie outside the box, while
+  its pixels in the image and labels and its transcripts are cut at the box.
+
+  Segmentation elements that the table does not annotate follow the same rule: labels are cut at
+  the box, polygons are kept whole when they intersect it. Where outlines are simplified, they can
+  hold a few objects without a row in the table. Transcripts that are assigned to a cell that is
+  not in the table get a missing `cell_id`.
+
+  A box that removes an element, or every annotation of a kind, is an error that names the
+  `<item>_source` attrs it leaves without content.
+arguments:
+  - name: --input
+    __merge__: /src/api/file_spatial_raw.yaml
+    direction: input
+    required: true
+  - name: --output
+    __merge__: /src/api/file_spatial_raw.yaml
+    direction: output
+    required: true
+  - name: --min_x
+    type: double
+    description: Minimum x coordinate of the box, in units of `global`.
+    required: true
+  - name: --max_x
+    type: double
+    description: Maximum x coordinate of the box, in units of `global`.
+    required: true
+  - name: --min_y
+    type: double
+    description: Minimum y coordinate of the box, in units of `global`.
+    required: true
+  - name: --max_y
+    type: double
+    description: Maximum y coordinate of the box, in units of `global`.
+    required: true
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatialdata_test_data.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [lowtime, highmem, lowcpu]

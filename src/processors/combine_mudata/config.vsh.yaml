@@ -1,5 +1,5 @@
 name: combine_mudata
-namespace: utils
+namespace: processors
 description: |
   Combine processed modalities into a multimodal MuData store. The global `obs` and `uns`
   come from the raw store; each modality keeps only the `obs` columns it had in the raw
@@ -38,7 +38,7 @@ resources:
 test_resources:
   - type: python_script
     path: test.py
-  - path: /src/utils/split_mudata/test_data.py
+  - path: /src/processors/split_mudata/test_data.py
 engines:
   - type: docker
     image: openproblems/base_python:1

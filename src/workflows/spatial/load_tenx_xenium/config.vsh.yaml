@@ -1,0 +1,75 @@
+name: load_tenx_xenium
+namespace: workflows/spatial
+description: |
+  Load the output of 10x Xenium Onboard Analysis, with cell types from a file with annotations,
+  and store it as a raw spatial dataset.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The output of Xenium Onboard Analysis, as a zip, a `.tar.gz` or a directory. It must have
+          exactly one folder with an `experiment.xenium`, at any depth. An output in which Xenium Ranger imported
+          outlines (`import-segmentation`) is refused, since they may not be from the vendor.
+          In a Nextflow workflow this can also be a URL of the zip or `.tar.gz`, which Nextflow downloads.
+        required: true
+        example: https://cf.10xgenomics.com/samples/xenium/4.0.0/Xenium_V1_Human_Ovary_tiny/Xenium_V1_Human_Ovary_tiny_outs.zip
+      - name: --input_annotations
+        type: file
+        direction: input
+        description: |
+          A CSV file, optionally gzipped, with one row per annotated cell. The rows are joined to the cells by
+          cell id. Cells without a row get missing values; a row whose cell is not in the data is an error.
+          In a Nextflow workflow this can also be a URL, which Nextflow downloads.
+        required: true
+        example: annotations.csv.gz
+  - __merge__: /src/api/arguments_xenium_annotations.yaml
+  - __merge__: /src/api/arguments_xenium_source_descriptions.yaml
+  - name: Dataset metadata
+    description: Information about the dataset that will be stored in the `attrs` of the store.
+    arguments:
+      - name: --id
+        type: string
+        description: Unique identifier of the dataset.
+        required: true
+      - name: --dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - name: --dataset_url
+        type: string
+        description: Link to the original source of the dataset.
+        required: false
+      - name: --dataset_reference
+        type: string
+        multiple: true
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+      - name: --dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: --dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - __merge__: /src/workflows/spatial/arguments_crop.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/tenx_xenium
+  - name: processors/crop_spatial
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

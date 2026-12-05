@@ -1,0 +1,47 @@
+info:
+  type: dataset_loader
+  type_info:
+    label: Spatial dataset loader
+    summary: A component which generates a "Raw spatial dataset".
+    description: |
+      A spatial dataset loader will typically have one or more URLs or identifiers as input arguments,
+      which define where the script needs to download a dataset from, and converts it to a SpatialData store.
+
+      A loader never generates annotations or segmentations. It only stores what came with the data, and says where each item comes from in two attrs: `<item>_source` and `<item>_source_description`.
+      `author` means provided or verified by people (the authors of the dataset, or the curators of a vendor), `vendor` means the output of an automated vendor pipeline or of the instrument. Only cell types, segmentations and spatial domains are ground truth, and only when they are from `author`.
+      A dataset without any of these three from `author` is not added to OpenProblems.
+argument_groups:
+  - name: Metadata
+    arguments:
+      - name: --dataset_id
+        type: string
+        description: A unique identifier for the dataset
+        required: true
+      - name: --dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - name: --dataset_url
+        type: string
+        description: Link to the original source of the dataset.
+        required: false
+      - name: --dataset_reference
+        type: string
+        multiple: true
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+      - name: --dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: --dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+  - __merge__: arguments_spatial_ontology.yaml
+  - name: Outputs
+    arguments:
+      - name: --output
+        __merge__: file_spatial_raw.yaml
+        direction: output
+        required: true

@@ -23,8 +23,8 @@ resources:
     path: main.nf
     entrypoint: run_wf
 dependencies:
-  - name: utils/split_mudata
-  - name: utils/combine_mudata
+  - name: processors/split_mudata
+  - name: processors/combine_mudata
   - name: normalization/log_cp
   - name: normalization/prot_clr
   - name: normalization/atac_tfidf

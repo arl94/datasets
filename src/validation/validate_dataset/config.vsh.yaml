@@ -23,17 +23,30 @@ argument_groups:
         __merge__: /src/api/file_multimodal_dataset.yaml
         direction: input
         required: false
+      - name: --input_spatial_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: input
+        required: false
+      - name: --input_spatial_dataset
+        __merge__: /src/api/file_spatial_dataset.yaml
+        direction: input
+        required: false
 resources:
   - type: python_script
     path: script.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_utils.py
 test_resources:
   - type: python_script
     path: test.py
+  - path: /src/utils/spatial_ground_truth.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatialdata_test_data.py
   - path: /resources_test/common/cxg_mouse_pancreas_atlas
   - path: /resources_test/common/openproblems_neurips2021
 engines:
   - type: docker
-    image: openproblems/base_python:1
+    image: openproblems/base_python_spatial:1
     setup:
       - type: python
         packages: ["mudata==0.4.1"]
