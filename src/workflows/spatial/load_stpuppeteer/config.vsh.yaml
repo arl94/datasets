@@ -1,0 +1,91 @@
+name: load_stpuppeteer
+namespace: workflows/spatial
+description: |
+  Load a simulation of STPuppeteer, saved with `STpuppet.save("x.zarr")`, and store it as a raw spatial
+  dataset with the truth of the simulation as ground truth. Process it into a common spatial dataset with
+  `workflows/spatial/process_spatial`.
+argument_groups:
+  - name: Input options
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: The SpatialData zarr store that STPuppeteer wrote.
+        required: true
+        example: simulation.zarr
+      - name: --input_obs
+        type: file
+        direction: input
+        description: A CSV file with a `cell_id` column and further per-cell columns to add to `obs` of the table.
+        required: false
+        example: obs.csv
+      - name: --input_protein
+        type: file
+        direction: input
+        description: Provisional. An AnnData of protein per simulated cell, stored as a second table `protein`.
+        required: false
+        example: protein.h5ad
+      - name: --spatial_domain_column
+        type: string
+        description: A column of `--input_obs` to store as `obs["spatial_domain"]`.
+        required: false
+      - name: --spatial_domain_source_description
+        type: string
+        description: Who made the spatial domains, and how, in one or two sentences.
+        required: false
+      - name: --protein_source_description
+        type: string
+        description: Where the values of `--input_protein` come from, in one or two sentences.
+        required: false
+      - name: --simulator_commit
+        type: string
+        description: The git commit of STPuppeteer, when the store does not record it.
+        required: false
+      - name: --simulation_settings
+        type: string
+        description: A JSON object with the settings that were varied.
+        required: false
+  - name: Dataset metadata
+    description: Information about the dataset that will be stored in the `attrs` of the store.
+    arguments:
+      - name: --id
+        type: string
+        description: Unique identifier of the dataset.
+        required: true
+      - name: --dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - name: --dataset_url
+        type: string
+        description: Link to the original source of the dataset.
+        required: false
+      - name: --dataset_reference
+        type: string
+        multiple: true
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+      - name: --dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: --dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+  - __merge__: /src/api/arguments_spatial_ontology.yaml
+  - name: Outputs
+    arguments:
+      - name: --output_raw
+        __merge__: /src/api/file_spatial_raw.yaml
+        direction: output
+        required: true
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+dependencies:
+  - name: loaders/spatial/stpuppeteer
+  - name: validation/validate_dataset
+runners:
+  - type: nextflow

@@ -1,0 +1,94 @@
+__merge__: /src/api/comp_spatial_loader.yaml
+name: stpuppeteer
+namespace: loaders/spatial
+description: |
+  Load a simulation of STPuppeteer (https://github.com/Jieran-S/STpuppeteer), saved with
+  `STpuppet.save("x.zarr")`, as a raw spatial dataset. Everything in a simulation is known, so the cell
+  types, the cell and nucleus polygons and the assignment of transcripts to cells are ground truth
+  (`author`). The store keeps the truth of the simulation as well:
+
+  - `table`: `counts` are the transcripts counted by the true cell polygon they lie in, so a transcript that
+    leaked into a neighbor counts for that neighbor, as a segmentation-based pipeline would count it;
+    `counts_true` are the transcripts counted by the cell that produced them; `obs["cell_type"]` is the type each
+    cell was simulated as; `obs["sim_*"]`, `var["sim_*"]` and `obsm["sim_*"]` hold the parameters of the cells and
+    genes and the realized program activations; `uns["simulation_config"]` holds the full configuration.
+  - `transcripts`: `cell_id` is the cell whose polygon holds the transcript (missing outside every cell);
+    `true_cell_id`, `true_cell_type`, `is_leaked` and `is_background` are the truth.
+  - `gene_params`: STPuppeteer's table of gene parameters, unchanged.
+  - The attrs `is_simulated`, `simulator`, `simulator_url`, `simulator_commit`, `simulation_seed` and
+    `simulation_settings` say how the dataset was made.
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: --input
+        type: file
+        direction: input
+        description: |
+          The SpatialData zarr store that STPuppeteer wrote, with points `transcripts`, shapes `cells` and `nuclei`,
+          and tables `counts` and (optionally) `gene_params`. Every element must have one Identity transformation
+          to `global` (micrometers), as STPuppeteer writes them.
+        required: true
+        example: simulation.zarr
+      - name: --input_obs
+        type: file
+        direction: input
+        description: |
+          A CSV file, optionally gzipped, with a `cell_id` column and one row per cell, whose other columns are added
+          to `obs` of the table, e.g. the ids, slide coordinates or regions of the real cells a layout came from.
+          A row whose cell is not in the simulation is an error.
+        required: false
+        example: obs.csv
+      - name: --input_protein
+        type: file
+        direction: input
+        description: |
+          Provisional, until the spatial formats have a place for protein: an AnnData (h5ad or zarr) with one row per
+          simulated cell (obs names are the cell ids) and one column per protein, stored as a second table `protein`
+          that annotates `cell_boundaries`, with the values in `layers["counts"]`. Used to pair simulated RNA with
+          the measured protein of the real cells of the layout.
+        required: false
+        example: protein.h5ad
+  - name: Annotations
+    arguments:
+      - name: --spatial_domain_column
+        type: string
+        description: A column of `--input_obs` to store as `obs["spatial_domain"]`, as ground truth (`author`).
+        required: false
+      - name: --spatial_domain_source_description
+        type: string
+        description: Who made the spatial domains of `--spatial_domain_column`, and how, in one or two sentences.
+        required: false
+      - name: --protein_source_description
+        type: string
+        description: Where the values of `--input_protein` come from, in one or two sentences.
+        required: false
+  - name: Simulation
+    arguments:
+      - name: --simulator_commit
+        type: string
+        description: The git commit of STPuppeteer, when the store does not record it in `uns["simulator"]` of `counts`.
+        required: false
+      - name: --simulation_settings
+        type: string
+        description: |
+          A JSON object with the settings that were varied, e.g. `{"knob": "leakage", "level": 0.2}`; by default the
+          `settings` in `uns["simulator"]` of `counts`, when the store has them.
+        required: false
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+test_resources:
+  - type: python_script
+    path: test.py
+  - path: /src/utils/spatialdata_utils.py
+  - path: /src/utils/spatial_ground_truth.py
+engines:
+  - type: docker
+    image: openproblems/base_python_spatial:1
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [highmem, midcpu, midtime]

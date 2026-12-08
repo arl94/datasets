@@ -1,5 +1,7 @@
 # datasets v0.2.0 (unreleased)
 
+* NEW FUNCTIONALITY: `loaders/spatial/stpuppeteer` and `workflows/spatial/load_stpuppeteer` load a simulation of STPuppeteer (a simulator of transcript-level spatial data) as a raw spatial dataset, with the truth of the simulation (cell types, cell and nucleus polygons, the cell that produced each transcript, which transcripts leaked) as ground truth. `counts` count the transcripts by the cell polygon they lie in, `counts_true` by the cell that made them. The store says it is simulated, with the simulator's commit, seed and settings, in its attrs. An optional, provisional `protein` table pairs the simulated RNA with the measured protein of the real cells a layout came from. Process it with `process_spatial`.
+
 * DEPRECATION: The openproblems v1 loaders and workflows (`openproblems_v1`, `openproblems_v1_multimodal`, `process_openproblems_v1`, `process_openproblems_v1_multimodal`) are deprecated. Published benchmark results that use the v1 datasets remain, but no new v1 datasets are built.
 
 * MINOR CHANGE: Bump Viash to 0.9.7.
